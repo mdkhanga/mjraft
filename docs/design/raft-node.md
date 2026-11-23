@@ -213,12 +213,8 @@ A failing seed is printed and replays exactly.
 
 ## Delivery
 
-- 6a: `RaftNode`, roles, election and heartbeats, simulator with election checks. Not wired in.
-- 7a: replication in the core (Progress, conflict truncation, commit rule), log checks in the simulator.
-- 7b: `PeerServer` becomes the driver. Delete the old role threads and handler logic.
-  All cluster tests pass.
-
-Each sub-step is committed on its own; the server keeps working until 7b.
+Steps 6a to 7d in [PLAN.md](../PLAN.md). The core and the simulator are built beside the existing
+server, which keeps working until 7d switches it to `RaftNode`; all cluster tests must then pass.
 
 ## Decisions
 

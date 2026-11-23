@@ -1,6 +1,11 @@
 # Plan
 
-Incremental changes to the existing code, not a rewrite. Core Raft first.
+Core Raft first. Transport, storage, messages and clients are kept and changed incrementally.
+The Raft logic (election and replication) is rebuilt as a deterministic core, `RaftNode`,
+next to the existing code, and the server switches to it in one step (7d).
+See [design/raft-node.md](design/raft-node.md).
+
+Every step: written, reviewed, tests run, committed, and CI passes before the next one starts.
 
 ## Core Raft
 | Step | What | Status |
@@ -10,11 +15,19 @@ Incremental changes to the existing code, not a rewrite. Core Raft first.
 | 3 | Transport on blocking sockets and virtual threads; remove NIO | Done |
 | 4 | Fixed, configured cluster membership | Done |
 | 5 | Persistence: term, vote and log written to disk before replying, and loaded on startup | Done |
-| 6 | Leader election matching Figure 2 | Next |
-| 7 | Log replication matching Figure 2 | |
-| 8 | Applying entries to a state machine; client acknowledgements | |
-| 9 | Fault tests: crashes, restarts, partitions | |
-| 10 | Modern Java cleanup | |
+| CI | GitHub Actions on push to main and on pull requests: unit tests and cluster tests | Next |
+| 6a | Core skeleton (`RaftNode`, `RaftState`, `MessageSender`, roles); Follower grants votes per Figure 2 | |
+| 6b | Election: timer ticks, randomised timeout, Candidate, Leader heartbeats, the higher-term rule | |
+| 6c | Simulator: simulated network and time from a seed; checks one leader per term, and a leader after healing | |
+| 7a | Follower replication: consistency check, truncating conflicts, commit index | |
+| 7b | Leader replication: `Progress` (nextIndex, matchIndex), client requests, the commit rule | |
+| 7c | Simulator: log safety checks, crash at a random save | |
+| 7d | Switch the server to `RaftNode`; remove the old role threads and handler logic | |
+| 8 | Applying entries to a state machine; client acknowledgements after commit | |
+| 9 | Fault tests on real servers: crashes, restarts, partitions | |
+| 10 | Modern Java cleanup; fix message decoding (`readFully`, charset) | |
+
+Steps 6a to 7c add new code beside the existing server, which keeps running unchanged until 7d.
 
 ## After core Raft
 - Snapshots and log compaction (section 7 of the paper)
@@ -25,5 +38,5 @@ Incremental changes to the existing code, not a rewrite. Core Raft first.
   do not need long command lines
 
 ## Hardening
-- Deterministic simulation testing
 - Linearizability checking of client histories
+- Longer simulator runs and more fault types
