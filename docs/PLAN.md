@@ -15,9 +15,9 @@ Every step: written, reviewed, tests run, committed, and CI passes before the ne
 | 3 | Transport on blocking sockets and virtual threads; remove NIO | Done |
 | 4 | Fixed, configured cluster membership | Done |
 | 5 | Persistence: term, vote and log written to disk before replying, and loaded on startup | Done |
-| CI | GitHub Actions on push to main and on pull requests: unit tests and cluster tests | Next |
-| 6a | Core skeleton (`RaftNode`, `RaftState`, `MessageSender`, roles); Follower grants votes per Figure 2 | |
-| 6b | Election: timer ticks, randomised timeout, Candidate, Leader heartbeats, the higher-term rule | |
+| CI | GitHub Actions on push to main and on pull requests: unit tests and cluster tests | Done |
+| 6a | Core skeleton (`RaftNode`, `RaftState`, `MessageSender`, roles); RequestVote receiver rules and the higher-term rule | Next |
+| 6b | Election: timer ticks, randomised timeout, Candidate, Leader heartbeats | |
 | 6c | Simulator: simulated network and time from a seed; checks one leader per term, and a leader after healing | |
 | 7a | Follower replication: consistency check, truncating conflicts, commit index | |
 | 7b | Leader replication: `Progress` (nextIndex, matchIndex), client requests, the commit rule | |
@@ -33,7 +33,6 @@ Steps 6a to 7c add new code beside the existing server, which keeps running unch
 - Snapshots and log compaction (section 7 of the paper)
 - Membership changes
 - Exactly-once writes and linearizable reads
-- Pre-vote
 - Configuration file (YAML) for the port, cluster members, data directory and timeouts, so servers
   do not need long command lines
 

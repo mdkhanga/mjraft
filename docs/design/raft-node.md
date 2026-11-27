@@ -89,8 +89,9 @@ public record ClientRequestResult(int index, Member leader) {}
 ```
 
 The constructor loads the saved state from `storage`. Inside, each method first applies the
-shared rule (a higher term makes any role a follower), then passes the call to the current role
-object, which implements the same methods.
+shared rule (a higher term makes any role a follower). Rules that are the same in every role stay
+in `RaftNode`: answering RequestVote is one, since a candidate or leader has already voted for
+itself in its term. The rest is passed to the current role object.
 
 **Save before send.** A method that changes term, vote or log calls `storage` before it calls
 `sender`, so nothing is acknowledged that is not on disk. The simulator checks this (see Testing).
@@ -129,7 +130,7 @@ S1 Follower     ticks since last heartbeat ≥ election timeout
 
 S2 reader     decode RequestVote → queue
 S2 driver     node.handleRequestVote(S1, request)
-S2 Follower     term 5 > 4 → term = 5, votedFor = null
+S2 RaftNode     term 5 > 4 → term = 5, votedFor = null
                 log check passes, votedFor null → votedFor = S1, reset election timer
                 storage.saveTermAndVote(5, S1)
                 sender.send(S1, RequestVoteResponse(term 5, granted))
