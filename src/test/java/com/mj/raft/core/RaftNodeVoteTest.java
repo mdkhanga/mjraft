@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -41,7 +42,7 @@ class RaftNodeVoteTest {
     }
 
     private RaftNode node() throws IOException {
-        return new RaftNode(CONFIG, storage, (to, m) -> sent.add(new Sent(to, m)));
+        return new RaftNode(CONFIG, storage, (to, m) -> sent.add(new Sent(to, m)), new Random(1));
     }
 
     /**
@@ -164,7 +165,8 @@ class RaftNodeVoteTest {
     @Test
     void voteIsSavedBeforeTheReplyIsSent() throws IOException {
         List<Member> savedVoteWhenSending = new ArrayList<>();
-        RaftNode node = new RaftNode(CONFIG, storage, (to, m) -> savedVoteWhenSending.add(storage.load().votedFor()));
+        RaftNode node = new RaftNode(CONFIG, storage, (to, m) -> savedVoteWhenSending.add(storage.load().votedFor()),
+                new Random(1));
 
         node.handleRequestVote(B, new RequestVoteMessage(1, B.getHostString(), B.getPort(), -1, -1));
 

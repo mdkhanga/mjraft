@@ -89,9 +89,10 @@ public record ClientRequestResult(int index, Member leader) {}
 ```
 
 The constructor loads the saved state from `storage`. Inside, each method first applies the
-shared rule (a higher term makes any role a follower). Rules that are the same in every role stay
-in `RaftNode`: answering RequestVote is one, since a candidate or leader has already voted for
-itself in its term. The rest is passed to the current role object.
+shared rule (a higher term makes any role a follower), then passes the call to the current role
+object. RequestVote is the exception: the role decides whether to adopt the higher term, because
+under section 6 a follower that has a current leader, or the leader itself, ignores the request
+without updating its term. Follower grants votes; Candidate and Leader refuse.
 
 **Save before send.** A method that changes term, vote or log calls `storage` before it calls
 `sender`, so nothing is acknowledged that is not on disk. The simulator checks this (see Testing).
@@ -130,7 +131,7 @@ S1 Follower     ticks since last heartbeat ≥ election timeout
 
 S2 reader     decode RequestVote → queue
 S2 driver     node.handleRequestVote(S1, request)
-S2 RaftNode     term 5 > 4 → term = 5, votedFor = null
+S2 Follower     term 5 > 4 → term = 5, votedFor = null
                 log check passes, votedFor null → votedFor = S1, reset election timer
                 storage.saveTermAndVote(5, S1)
                 sender.send(S1, RequestVoteResponse(term 5, granted))
@@ -176,11 +177,16 @@ Any role, on any message with a higher term: `term = T`, `votedFor = null`, `rol
 saved, then the message is handled. This is done once in `RaftNode`, before passing the call
 to the role.
 
+Exception (section 6): a server that has heard from a current leader within the minimum election
+timeout, or is the leader, refuses RequestVote without updating its term, so a stray candidate
+cannot depose a working leader.
+
 ## Time
 
 Raft needs time for two timeouts: election (randomised) and heartbeat. Terms are not time.
 `RaftNode` counts timer ticks instead of reading the clock, so a test controls time.
-With a 50 ms tick: election timeout 3–6 ticks (150–300 ms), heartbeat every tick.
+With a 10 ms tick: election timeout 15–30 ticks (150–300 ms, chosen at random), heartbeat every
+5 ticks (50 ms). Many possible timeout values make split votes rare (section 5.2).
 
 ## Changes
 

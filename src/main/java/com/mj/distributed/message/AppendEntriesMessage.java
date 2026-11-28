@@ -70,6 +70,10 @@ public class AppendEntriesMessage implements Message {
         prevIndex = i;
     }
 
+    public int getPrevTerm() {
+        return prevTerm ;
+    }
+
     public int getLeaderCommitIndex() {
         return leaderCommitIndex;
     }

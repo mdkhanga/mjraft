@@ -26,6 +26,16 @@ final class RaftLog {
     }
 
     /**
+     * @return true if the log has an entry at index with this term; index -1 (before the first entry) always matches
+     */
+    boolean matches(int index, int term) {
+        if (index == -1) {
+            return true;
+        }
+        return index >= 0 && index <= lastIndex() && entries.get(index).getTerm() == term;
+    }
+
+    /**
      * Section 5.4.1: the log whose last entry has the later term is more up to date;
      * with equal last terms, the longer log is.
      */
