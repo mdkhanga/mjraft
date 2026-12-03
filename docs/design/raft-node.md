@@ -210,13 +210,25 @@ With a 10 ms tick: election timeout 15–30 ticks (150–300 ms, chosen at rando
 
 ## Testing
 
-The simulator runs 3–5 `RaftNode`s in one thread, each with an `InMemoryRaftStorage` and a
-`MessageSender` that puts messages into a simulated network. A seed decides message delays, drops,
-reordering, partitions and crashes. Crash = discard the node; restart = a new node on the same
-storage. Storage can also crash the node at a random save, which catches a send made before its save.
-After every step it checks: at most one leader per term; logs agree up to a common committed index;
-committed entries are never lost. After healing, a leader must appear within N ticks.
-A failing seed is printed and replays exactly.
+The simulator (tests only, `com.mj.raft.core.sim`) runs 3 or 5 `RaftNode`s in one thread, each with
+an `InMemoryRaftStorage` and a `MessageSender` that puts messages into a simulated network.
+Messages are passed as objects; encoding is tested elsewhere.
+
+Each tick: deliver the messages due (delay 0 to 3 ticks, in send order), then call `onTimerTick()`
+on each running node, then run the checks.
+
+A seed decides drops, delays, reordering, partitions and crashes. Crash = discard the node and its
+queued messages; restart = a new node on the same storage. Crashing in the middle of a save is 7c.
+
+Checks after every tick:
+- at most one leader per term (section 5.2)
+- a node's vote for a term never changes, and its term never goes back, across restarts
+- from 7c: logs agree up to a common committed index; committed entries are never lost
+
+After healing, a leader must appear within 1000 ticks, and every other node follows it.
+
+Scenarios (6c), 100 seeds each, 3 and 5 nodes: no faults; leader cut off, then healed;
+2000 ticks of random faults, then healed. A failure names its seed; `-Dsim.seed=N` reruns one.
 
 ## Delivery
 

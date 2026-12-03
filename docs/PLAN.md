@@ -17,8 +17,8 @@ Every step: written, reviewed, tests run, committed, and CI passes before the ne
 | 5 | Persistence: term, vote and log written to disk before replying, and loaded on startup | Done |
 | CI | GitHub Actions on push to main and on pull requests: unit tests and cluster tests | Done |
 | 6a | Core skeleton (`RaftNode`, `RaftState`, `MessageSender`, roles); RequestVote receiver rules and the higher-term rule | Done |
-| 6b | Election: timer ticks, randomised timeout, Candidate, Leader heartbeats; section 6 rule against disruptive candidates | Next |
-| 6c | Simulator: simulated network and time from a seed; checks one leader per term, and a leader after healing | |
+| 6b | Election: timer ticks, randomised timeout, Candidate, Leader heartbeats; section 6 rule against disruptive candidates | Done |
+| 6c | Simulator: simulated network and time from a seed; checks one leader per term, and a leader after healing | Next |
 | 7a | Follower replication: consistency check, truncating conflicts, commit index | |
 | 7b | Leader replication: `Progress` (nextIndex, matchIndex), client requests, the commit rule | |
 | 7c | Simulator: log safety checks, crash at a random save | |

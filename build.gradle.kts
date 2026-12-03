@@ -35,6 +35,8 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.withType<Test>().configureEach {
+    // ./gradlew test -Dsim.seed=37 reruns one simulator seed
+    systemProperty("sim.seed", System.getProperty("sim.seed") ?: "")
     testLogging {
         events("passed", "skipped", "failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
